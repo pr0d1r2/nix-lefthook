@@ -5,6 +5,12 @@ setup() {
     load "${BATS_LIB_PATH}/bats-assert/load.bash"
     export HOME="${BATS_TEST_TMPDIR}/home"
     mkdir -p "$HOME"
+    # Keep Nix's flake resolution hermetic.  HOME alone is insufficient when
+    # the CI runner provides a user config, registry, or Nix path elsewhere.
+    export XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config"
+    export XDG_CACHE_HOME="${BATS_TEST_TMPDIR}/cache"
+    unset NIX_PATH NIXPKGS_CONFIG
+    mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
 }
 
 @test "set-and-setting follows the repository nixpkgs lock" {
